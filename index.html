@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pet360 | Catálogo Online</title>
   
-  <!-- Fuentes de Google (Outfit para títulos, Inter para texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
@@ -17,18 +16,9 @@
       theme: {
         extend: {
           colors: {
-            brand: {
-              green: '#10b981',
-              greenHover: '#059669',
-              blue: '#3b82f6',
-              blueDark: '#1e40af',
-              bg: '#f8fafc'
-            }
+            brand: { green: '#10b981', greenHover: '#059669', blue: '#3b82f6', blueDark: '#1e40af', bg: '#f8fafc' }
           },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Outfit', 'sans-serif'],
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Outfit', 'sans-serif'] }
         }
       }
     }
@@ -36,38 +26,17 @@
   <style>
     .modal { display: none; }
     .modal.active { display: flex; }
-    .input-qty::-webkit-outer-spin-button,
-    .input-qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    
-    body {
-      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
-      background-attachment: fixed;
-    }
-
-    /* ESTILOS DE LA BARRA DE DESPLAZAMIENTO (SCROLLBAR) PARA CATEGORÍAS */
-    #categoryFilters::-webkit-scrollbar {
-      height: 6px; /* Altura de la barrita */
-    }
-    #categoryFilters::-webkit-scrollbar-track {
-      background: transparent; /* Fondo transparente */
-    }
-    #categoryFilters::-webkit-scrollbar-thumb {
-      background-color: #cbd5e1; /* Color gris azulado claro */
-      border-radius: 10px; /* Bordes redondeados */
-    }
-    #categoryFilters::-webkit-scrollbar-thumb:hover {
-      background-color: #94a3b8; /* Color más oscuro al pasar el mouse */
-    }
-    /* Soporte para Firefox */
-    #categoryFilters {
-      scrollbar-width: thin;
-      scrollbar-color: #cbd5e1 transparent;
-    }
+    .input-qty::-webkit-outer-spin-button, .input-qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    body { background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%); background-attachment: fixed; }
+    #categoryFilters::-webkit-scrollbar { height: 6px; }
+    #categoryFilters::-webkit-scrollbar-track { background: transparent; }
+    #categoryFilters::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    #categoryFilters { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
   </style>
 </head>
 <body class="text-slate-700 min-h-screen antialiased font-sans flex flex-col">
 
-  <!-- Notificación Flotante (Toast) -->
+  <!-- Notificación -->
   <div class="fixed top-5 right-5 bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl z-[2000] flex items-center gap-3 border-l-4 border-brand-green opacity-0 translate-y-[-20px] pointer-events-none transition-all duration-300" id="toastNotification">
     <div class="bg-brand-green text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">✓</div>
     <span id="toastMessage" class="text-sm font-medium">Producto agregado</span>
@@ -82,46 +51,33 @@
       </div>
       <button id="openCartBtn" class="bg-brand-blueDark hover:bg-blue-800 text-white px-4 md:px-5 py-2.5 rounded-xl font-semibold text-sm md:text-base flex items-center gap-2 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
         <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-        Carrito
-        <span class="bg-brand-green text-white text-xs px-2 py-0.5 rounded-full font-bold shadow-inner" id="cartBadge">0</span>
+        Carrito <span class="bg-brand-green text-white text-xs px-2 py-0.5 rounded-full font-bold shadow-inner" id="cartBadge">0</span>
       </button>
     </div>
   </header>
 
-  <!-- Contenido Principal -->
   <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
-    
-    <!-- Hero Section / Banner -->
     <div class="mb-10 bg-brand-blueDark rounded-3xl p-8 md:p-12 text-white relative overflow-hidden shadow-lg flex flex-col justify-center">
       <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-blue-500 opacity-20 blur-3xl"></div>
       <div class="absolute bottom-0 right-40 -mb-20 w-40 h-40 rounded-full bg-brand-green opacity-30 blur-2xl"></div>
-      
       <div class="relative z-10 max-w-2xl">
         <h2 class="text-3xl md:text-5xl font-display font-bold leading-tight mb-4 text-white">Todo lo que tu mascota necesita, en un solo lugar.</h2>
         <p class="text-blue-100 text-lg md:text-xl opacity-90">Descubre nuestra selección premium de alimentos, medicinas y cuidado para tus mejores amigos.</p>
       </div>
     </div>
 
-    <!-- Barra de Búsqueda y Filtros -->
     <div class="flex flex-col gap-5 mb-8">
       <div class="w-full relative max-w-2xl mx-auto">
         <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         <input type="text" id="searchInput" placeholder="Buscar productos..." class="w-full pl-12 pr-5 py-4 rounded-full border-none bg-white shadow-md focus:ring-2 focus:ring-brand-blue outline-none text-slate-700 placeholder-slate-400 font-medium transition-all">
       </div>
-      
-      <!-- Contenedor de categorías con la nueva barra de scroll -->
-      <div class="flex gap-3 overflow-x-auto pb-2 pt-2 px-2 justify-start" id="categoryFilters">
-        <!-- Botones generados por JS -->
-      </div>
+      <div class="flex gap-3 overflow-x-auto pb-2 pt-2 px-2 justify-start" id="categoryFilters"></div>
     </div>
 
-    <!-- Grid de Productos -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="productsGrid">
-      <!-- Productos generados por JS -->
-    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="productsGrid"></div>
   </main>
 
-  <!-- MODAL: DETALLE DEL PRODUCTO -->
+  <!-- Modal Detalle -->
   <div class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] justify-center items-center p-4" id="productModal">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto relative p-6 sm:p-8">
       <button class="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 w-8 h-8 rounded-full flex items-center justify-center text-2xl font-bold leading-none z-10 transition-colors" id="closeProductModal">&times;</button>
@@ -133,21 +89,16 @@
     </div>
   </div>
 
-  <!-- MODAL: CARRITO -->
+  <!-- Modal Carrito -->
   <div class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] justify-center items-center p-4" id="cartModal">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto relative p-6 sm:p-8">
       <button class="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 w-8 h-8 rounded-full flex items-center justify-center text-2xl font-bold leading-none z-10 transition-colors" id="closeCartModal">&times;</button>
       <h2 class="text-2xl font-display font-bold text-slate-900 mb-6">Tu Carrito</h2>
-      
-      <div class="max-h-64 overflow-y-auto mb-6 divide-y divide-slate-100" id="cartItemsList">
-        <!-- Items -->
-      </div>
-      
+      <div class="max-h-64 overflow-y-auto mb-6 divide-y divide-slate-100" id="cartItemsList"></div>
       <div class="flex justify-between items-center bg-slate-50 p-4 rounded-xl mb-6">
         <span class="text-slate-500 font-medium">Total a pagar:</span>
         <span class="text-2xl font-extrabold text-brand-blueDark" id="cartTotalText">$0.00</span>
       </div>
-      
       <form id="checkoutForm" class="space-y-4">
         <div>
           <label for="clientName" class="block text-sm font-semibold text-slate-700 mb-2">Tu Nombre</label>
@@ -161,6 +112,8 @@
     </div>
   </div>
 
+  <!-- Supabase y JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="public/cliente/js/cliente.js"></script>
 </body>
 </html>

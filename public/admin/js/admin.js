@@ -1,16 +1,18 @@
-// Credenciales de acceso directo
+// 🔐 TUS CREDENCIALES SEGURAS
 const ADMIN_USER = "pet360admin";
 const ADMIN_PASS = "admin123";
 
-// Configuración de SheetDB (Google Sheets)
-const SHEETDB_URL = 'https://sheetdb.io/api/v1/xqcm1sjvwwpno';
+// 🔴 CONFIGURACIÓN DE SUPABASE (Pega aquí tu Publishable Key)
+const SUPABASE_URL = 'https://lkinlpksjevafojghttx.supabase.co';
+const SUPABASE_ANON_KEY = 'TU_PUBLISHABLE_KEY_AQUI'; 
 
-const adminPage = document.querySelector('.admin-page');
-const loginCard = document.querySelector('#login-card');
-const adminIllustration = document.querySelector('#admin-illustration');
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Elementos del DOM
+const loginContainer = document.getElementById('login-container');
+const dashboard = document.getElementById('dashboard');
 const loginForm = document.querySelector('#login-form');
 const formMessage = document.querySelector('#form-message');
-const dashboard = document.querySelector('#dashboard');
 const dashboardMessage = document.querySelector('#dashboard-message');
 const logoutButton = document.querySelector('#logout-button');
 const categoryForm = document.querySelector('#category-form');
@@ -27,6 +29,7 @@ const emptyProducts = document.querySelector('#empty-products');
 const editProductDialog = document.querySelector('#edit-product-dialog');
 const editProductForm = document.querySelector('#edit-product-form');
 const editProductCategory = document.querySelector('#edit-product-category');
+
 const categoryPlaceholder = productCategory ? productCategory.querySelector('option').cloneNode(true) : null;
 const editCategoryPlaceholder = editProductCategory ? editProductCategory.querySelector('option').cloneNode(true) : null;
 
@@ -47,20 +50,16 @@ function verificarSesion() {
 }
 
 function showDashboard() {
-  if (adminPage) adminPage.classList.add('dashboard-active');
-  if (loginCard) loginCard.hidden = true;
-  if (adminIllustration) adminIllustration.hidden = true;
-  if (dashboard) dashboard.hidden = false;
+  if (loginContainer) loginContainer.classList.add('hidden');
+  if (dashboard) dashboard.classList.remove('hidden');
 }
 
 function showLogin() {
-  if (adminPage) adminPage.classList.remove('dashboard-active');
-  if (loginCard) loginCard.hidden = false;
-  if (adminIllustration) adminIllustration.hidden = false;
-  if (dashboard) dashboard.hidden = true;
+  if (loginContainer) loginContainer.classList.remove('hidden');
+  if (dashboard) dashboard.classList.add('hidden');
 }
 
-// Manejador del Login
+// Login Hardcodeado
 if (loginForm) {
   loginForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -84,29 +83,29 @@ if (loginForm) {
   });
 }
 
-// Cargar catálogo desde Google Sheets (SheetDB)
+// Cargar catálogo desde Supabase
 async function loadCatalog() {
-  if (dashboardMessage) dashboardMessage.textContent = 'Cargando catálogo desde Google Sheets...';
+  if (dashboardMessage) dashboardMessage.textContent = 'Cargando catálogo...';
   try {
-    const [resProd, resCat] = await Promise.all([
-      fetch(`${SHEETDB_URL}?sheet=productos`),
-      fetch(`${SHEETDB_URL}?sheet=categorias`)
-    ]);
-    
-    if (!resProd.ok || !resCat.ok) throw new Error('Error al conectar con Google Sheets');
+    const { data: cats, error: errCat } = await supabaseClient.from('categorias').select('*');
+    const { data: prods, error: errProd } = await supabaseClient.from('productos').select('*, categorias(nombre)');
 
-    const productosData = await resProd.json();
-    const categoriasData = await resCat.json();
+    if (errCat) throw errCat;
+    if (errProd) throw errProd;
 
-    currentCatalog.productos = Array.isArray(productosData) ? productosData : [];
-    currentCatalog.categorias = Array.isArray(categoriasData) ? categoriasData : [];
+    currentCatalog.categorias = cats || [];
+    // Adaptamos el producto para que mantenga la propiedad 'categoria' como texto
+    currentCatalog.productos = (prods || []).map(p => ({
+      ...p,
+      categoria: p.categorias ? p.categorias.nombre : 'Sin categoría'
+    }));
 
     renderCategories(currentCatalog.categorias);
     renderProducts(currentCatalog.productos);
-    if (dashboardMessage) dashboardMessage.textContent = 'Catálogo sincronizado con Google Sheets.';
+    if (dashboardMessage) dashboardMessage.textContent = 'Catálogo sincronizado.';
   } catch (e) {
     console.error(e);
-    if (dashboardMessage) dashboardMessage.textContent = 'Error al cargar catálogo desde Google Sheets.';
+    if (dashboardMessage) dashboardMessage.textContent = 'Error al cargar catálogo.';
   }
 }
 
@@ -118,36 +117,37 @@ function renderCategories(categories) {
 
   for (const category of categories) {
     const item = document.createElement('li');
-    item.className = 'category-item';
+    item.className = 'flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100';
 
     const name = document.createElement('span');
+    name.className = 'font-medium text-slate-800';
     name.textContent = category.nombre;
 
-    const id = document.createElement('span');
-    id.textContent = `#${category.id}`;
-
     const actions = document.createElement('div');
-    actions.className = 'category-actions';
+    actions.className = 'flex gap-2';
 
     const editButton = document.createElement('button');
     editButton.type = 'button';
     editButton.dataset.action = 'edit-category';
     editButton.dataset.id = String(category.id);
+    editButton.className = 'text-xs text-brand-600 hover:underline';
     editButton.textContent = 'Editar';
 
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.dataset.action = 'delete-category';
     deleteButton.dataset.id = String(category.id);
+    deleteButton.className = 'text-xs text-red-500 hover:underline';
     deleteButton.textContent = 'Eliminar';
 
     actions.append(editButton, deleteButton);
-    item.append(name, id, actions);
+    item.append(name, actions);
     categoryList.append(item);
 
+    // Llenar los selects de categorías
     if (productCategory) {
       const option = document.createElement('option');
-      option.value = category.nombre;
+      option.value = category.id; // Usamos el ID real de Supabase
       option.textContent = category.nombre;
       productCategory.append(option.cloneNode(true));
       if (editProductCategory) editProductCategory.append(option);
@@ -158,47 +158,46 @@ function renderCategories(categories) {
 function renderProducts(products) {
   if (!productList) return;
   productList.replaceChildren();
-  if (emptyProducts) emptyProducts.hidden = products.length > 0;
+  if (emptyProducts) emptyProducts.classList.toggle('hidden', products.length > 0);
 
   for (const product of products) {
     const item = document.createElement('li');
-    item.className = 'product-item';
+    item.className = 'flex items-start gap-4 p-3 bg-slate-50 rounded-xl border border-slate-100';
 
     const image = document.createElement('img');
-    image.src = product.imagen || 'https://via.placeholder.com/240x170';
-    image.alt = product.nombre;
-    image.loading = 'lazy';
-
+    image.src = product.imagen_url || 'https://via.placeholder.com/80';
+    image.className = 'w-16 h-16 object-cover rounded-lg bg-white';
+    
     const info = document.createElement('div');
-    info.className = 'product-info';
+    info.className = 'flex-1';
 
     const name = document.createElement('h3');
+    name.className = 'font-bold text-sm text-slate-800';
     name.textContent = product.nombre;
 
-    const categoryName = document.createElement('p');
-    categoryName.textContent = product.categoria ? `Categoría: ${product.categoria}` : 'Sin categoría';
-
     const price = document.createElement('p');
-    price.className = 'product-price';
+    price.className = 'text-xs text-brand-blueDark font-bold mt-1';
     price.textContent = `$${Number(product.precio).toFixed(2)}`;
 
     const actions = document.createElement('div');
-    actions.className = 'product-actions';
+    actions.className = 'flex gap-3 mt-2';
 
     const editButton = document.createElement('button');
     editButton.type = 'button';
     editButton.dataset.action = 'edit-product';
     editButton.dataset.id = String(product.id);
+    editButton.className = 'text-xs text-brand-600 hover:underline';
     editButton.textContent = 'Editar';
 
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.dataset.action = 'delete-product';
     deleteButton.dataset.id = String(product.id);
+    deleteButton.className = 'text-xs text-red-500 hover:underline';
     deleteButton.textContent = 'Eliminar';
 
     actions.append(editButton, deleteButton);
-    info.append(name, categoryName, price, actions);
+    info.append(name, price, actions);
     item.append(image, info);
     productList.append(item);
   }
@@ -211,61 +210,35 @@ if (categoryForm) {
     const nombreCat = categoryInput.value.trim();
     if (!nombreCat) return;
 
-    const nuevaCat = { id: Date.now().toString(), nombre: nombreCat };
-
     if (dashboardMessage) dashboardMessage.textContent = 'Guardando categoría...';
-    try {
-      const res = await fetch(`${SHEETDB_URL}?sheet=categorias`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: [nuevaCat] })
-      });
-
-      if (!res.ok) throw new Error('Error al guardar categoría');
-
-      currentCatalog.categorias.push(nuevaCat);
+    const { error } = await supabaseClient.from('categorias').insert([{ nombre: nombreCat }]);
+    
+    if (error) {
+      if (dashboardMessage) dashboardMessage.textContent = 'Error al guardar categoría.';
+    } else {
       categoryForm.reset();
-      renderCategories(currentCatalog.categorias);
-      if (dashboardMessage) dashboardMessage.textContent = '¡Categoría guardada con éxito!';
-    } catch (e) {
-      console.error(e);
-      if (dashboardMessage) dashboardMessage.textContent = 'Error al guardar categoría en Google Sheets.';
+      loadCatalog(); // Recargar todo
+      if (dashboardMessage) dashboardMessage.textContent = '¡Categoría guardada!';
     }
   });
 }
 
+// Editar/Eliminar Categoría
 if (categoryList) {
   categoryList.addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
-
-    const catId = String(button.dataset.id);
-    const category = currentCatalog.categorias.find((item) => String(item.id) === catId);
-    if (!category) return;
+    const catId = button.dataset.id;
+    const category = currentCatalog.categorias.find(c => String(c.id) === catId);
 
     if (button.dataset.action === 'edit-category') {
       editCategoryId.value = catId;
       editCategoryName.value = category.nombre;
       editCategoryDialog.showModal();
-      return;
-    }
-
-    if (!window.confirm(`¿Eliminar la categoría "${category.nombre}"?`)) return;
-
-    if (dashboardMessage) dashboardMessage.textContent = 'Eliminando categoría...';
-    try {
-      const res = await fetch(`${SHEETDB_URL}/id/${catId}?sheet=categorias`, {
-        method: 'DELETE'
-      });
-
-      if (!res.ok) throw new Error('Error al eliminar');
-
-      currentCatalog.categorias = currentCatalog.categorias.filter(c => String(c.id) !== catId);
-      renderCategories(currentCatalog.categorias);
-      if (dashboardMessage) dashboardMessage.textContent = 'Categoría eliminada con éxito.';
-    } catch (e) {
-      console.error(e);
-      if (dashboardMessage) dashboardMessage.textContent = 'Error al eliminar categoría.';
+    } else if (button.dataset.action === 'delete-category') {
+      if (!window.confirm(`¿Eliminar la categoría "${category.nombre}"?`)) return;
+      await supabaseClient.from('categorias').delete().eq('id', catId);
+      loadCatalog();
     }
   });
 }
@@ -273,44 +246,24 @@ if (categoryList) {
 if (editCategoryForm) {
   editCategoryForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const catId = String(editCategoryId.value);
+    const catId = editCategoryId.value;
     const nuevoNombre = editCategoryName.value.trim();
-
-    if (dashboardMessage) dashboardMessage.textContent = 'Actualizando categoría...';
-    try {
-      const res = await fetch(`${SHEETDB_URL}/id/${catId}?sheet=categorias`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: { nombre: nuevoNombre } })
-      });
-
-      if (!res.ok) throw new Error('Error al actualizar');
-
-      const cat = currentCatalog.categorias.find(c => String(c.id) === catId);
-      if (cat) cat.nombre = nuevoNombre;
-
-      editCategoryDialog.close();
-      renderCategories(currentCatalog.categorias);
-      if (dashboardMessage) dashboardMessage.textContent = 'Categoría actualizada con éxito.';
-    } catch (e) {
-      console.error(e);
-      if (dashboardMessage) dashboardMessage.textContent = 'Error al actualizar categoría.';
-    }
+    await supabaseClient.from('categorias').update({ nombre: nuevoNombre }).eq('id', catId);
+    editCategoryDialog.close();
+    loadCatalog();
   });
 }
 
-// Función auxiliar para convertir imagen local a Base64
-function convertirImagenABase64(file) {
-  return new Promise((resolve, reject) => {
-    if (!file) {
-      resolve('https://via.placeholder.com/240x170');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = error => reject(error);
-    reader.readAsDataURL(file);
-  });
+// Función para Subir Imagen a Supabase Storage
+async function subirImagen(file) {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+  
+  const { error } = await supabaseClient.storage.from('imagenes-productos').upload(fileName, file);
+  if (error) throw error;
+  
+  const { data } = supabaseClient.storage.from('imagenes-productos').getPublicUrl(fileName);
+  return data.publicUrl;
 }
 
 // Agregar Producto
@@ -319,40 +272,32 @@ if (productForm) {
     event.preventDefault();
     const submitButton = productForm.querySelector('button[type="submit"]');
     if (submitButton) submitButton.disabled = true;
-    if (dashboardMessage) dashboardMessage.textContent = 'Guardando producto...';
+    if (dashboardMessage) dashboardMessage.textContent = 'Subiendo producto e imagen...';
 
     const nombre = document.getElementById('product-name').value;
     const descripcion = document.getElementById('product-description').value;
     const precio = parseFloat(document.getElementById('product-price').value);
-    const categoria = productCategory.value;
+    const categoria_id = parseInt(productCategory.value);
     const imageFile = document.getElementById('product-image').files[0];
 
     try {
-      const imagenBase64 = await convertirImagenABase64(imageFile);
+      // 1. Subir imagen
+      let imagen_url = null;
+      if (imageFile) {
+        imagen_url = await subirImagen(imageFile);
+      }
 
-      const nuevoProducto = {
-        id: Date.now().toString(),
-        nombre,
-        descripcion,
-        precio,
-        categoria,
-        imagen: imagenBase64
-      };
+      // 2. Guardar en base de datos
+      const { error } = await supabaseClient.from('productos').insert([{
+        nombre, descripcion, precio, categoria_id, imagen_url
+      }]);
+      if (error) throw error;
 
-      const res = await fetch(`${SHEETDB_URL}?sheet=productos`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: [nuevoProducto] })
-      });
-
-      if (!res.ok) throw new Error('Error al guardar el producto');
-
-      currentCatalog.productos.push(nuevoProducto);
       productForm.reset();
-      renderProducts(currentCatalog.productos);
-      if (dashboardMessage) dashboardMessage.textContent = '¡Producto guardado con éxito en Google Sheets!';
-    } catch (error) {
-      console.error(error);
+      loadCatalog();
+      if (dashboardMessage) dashboardMessage.textContent = '¡Producto guardado exitosamente!';
+    } catch (err) {
+      console.error(err);
       if (dashboardMessage) dashboardMessage.textContent = 'Error al guardar el producto.';
     } finally {
       if (submitButton) submitButton.disabled = false;
@@ -360,41 +305,25 @@ if (productForm) {
   });
 }
 
+// Editar/Eliminar Producto
 if (productList) {
   productList.addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
-
-    const prodId = String(button.dataset.id);
-    const product = currentCatalog.productos.find((item) => String(item.id) === prodId);
-    if (!product) return;
+    const prodId = button.dataset.id;
+    const product = currentCatalog.productos.find(p => String(p.id) === prodId);
 
     if (button.dataset.action === 'edit-product') {
       document.querySelector('#edit-product-id').value = prodId;
       document.querySelector('#edit-product-name').value = product.nombre;
       document.querySelector('#edit-product-description').value = product.descripcion || '';
-      document.querySelector('#edit-product-price').value = String(product.precio);
-      if (editProductCategory) editProductCategory.value = product.categoria;
+      document.querySelector('#edit-product-price').value = product.precio;
+      if (editProductCategory) editProductCategory.value = product.categoria_id;
       editProductDialog.showModal();
-      return;
-    }
-
-    if (!window.confirm(`¿Eliminar el producto "${product.nombre}"?`)) return;
-
-    if (dashboardMessage) dashboardMessage.textContent = 'Eliminando producto...';
-    try {
-      const res = await fetch(`${SHEETDB_URL}/id/${prodId}?sheet=productos`, {
-        method: 'DELETE'
-      });
-
-      if (!res.ok) throw new Error('Error al eliminar');
-
-      currentCatalog.productos = currentCatalog.productos.filter(p => String(p.id) !== prodId);
-      renderProducts(currentCatalog.productos);
-      if (dashboardMessage) dashboardMessage.textContent = 'Producto eliminado con éxito.';
-    } catch (e) {
-      console.error(e);
-      if (dashboardMessage) dashboardMessage.textContent = 'Error al eliminar producto.';
+    } else if (button.dataset.action === 'delete-product') {
+      if (!window.confirm(`¿Eliminar el producto "${product.nombre}"?`)) return;
+      await supabaseClient.from('productos').delete().eq('id', prodId);
+      loadCatalog();
     }
   });
 }
@@ -402,51 +331,30 @@ if (productList) {
 if (editProductForm) {
   editProductForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const prodId = String(document.querySelector('#edit-product-id').value);
+    const prodId = document.querySelector('#edit-product-id').value;
     const nombre = document.querySelector('#edit-product-name').value;
     const descripcion = document.querySelector('#edit-product-description').value;
     const precio = parseFloat(document.querySelector('#edit-product-price').value);
-    const categoria = editProductCategory.value;
+    const categoria_id = parseInt(editProductCategory.value);
     const imageFile = document.querySelector('#edit-product-image').files[0];
-
-    const product = currentCatalog.productos.find(p => String(p.id) === prodId);
-    if (!product) return;
 
     if (dashboardMessage) dashboardMessage.textContent = 'Actualizando producto...';
     try {
-      let imagenBase64 = product.imagen;
+      let updateData = { nombre, descripcion, precio, categoria_id };
+
+      // Si subieron una nueva imagen, la subimos y actualizamos la URL
       if (imageFile) {
-        imagenBase64 = await convertirImagenABase64(imageFile);
+        updateData.imagen_url = await subirImagen(imageFile);
       }
 
-      const datosActualizados = {
-        nombre,
-        descripcion,
-        precio,
-        categoria,
-        imagen: imagenBase64
-      };
-
-      const res = await fetch(`${SHEETDB_URL}/id/${prodId}?sheet=productos`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: datosActualizados })
-      });
-
-      if (!res.ok) throw new Error('Error al actualizar');
-
-      product.nombre = nombre;
-      product.descripcion = descripcion;
-      product.precio = precio;
-      product.categoria = categoria;
-      product.imagen = imagenBase64;
-
+      await supabaseClient.from('productos').update(updateData).eq('id', prodId);
+      
       editProductDialog.close();
-      renderProducts(currentCatalog.productos);
-      if (dashboardMessage) dashboardMessage.textContent = 'Producto actualizado con éxito.';
+      loadCatalog();
+      if (dashboardMessage) dashboardMessage.textContent = 'Producto actualizado.';
     } catch (error) {
       console.error(error);
-      if (dashboardMessage) dashboardMessage.textContent = 'Error al actualizar el producto.';
+      if (dashboardMessage) dashboardMessage.textContent = 'Error al actualizar.';
     }
   });
 }
@@ -455,7 +363,6 @@ if (logoutButton) {
   logoutButton.addEventListener('click', () => {
     sessionStorage.removeItem('admin_logged_in');
     showLogin();
-    if (dashboardMessage) dashboardMessage.textContent = '';
   });
 }
 
