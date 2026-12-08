@@ -75,9 +75,9 @@ function renderizarCategorias() {
         const btn = document.createElement('button');
         
         if (cat === categoriaActual) {
-            btn.className = `px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-brand-blueDark text-white shadow-md`;
+            btn.className = `shrink-0 px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-brand-blueDark text-white shadow-md`;
         } else {
-            btn.className = `px-6 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-white text-slate-500 border border-slate-200 hover:border-brand-blue hover:text-brand-blue shadow-sm`;
+            btn.className = `shrink-0 px-6 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-white text-slate-500 border border-slate-200 hover:border-brand-blue hover:text-brand-blue shadow-sm`;
         }
         
         btn.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
@@ -86,9 +86,9 @@ function renderizarCategorias() {
             categoriaActual = cat;
             const allBtns = document.querySelectorAll('#categoryFilters button');
             allBtns.forEach(b => {
-                b.className = `px-6 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-white text-slate-500 border border-slate-200 hover:border-brand-blue hover:text-brand-blue shadow-sm`;
+                b.className = `shrink-0 px-6 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-white text-slate-500 border border-slate-200 hover:border-brand-blue hover:text-brand-blue shadow-sm`;
             });
-            btn.className = `px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-brand-blueDark text-white shadow-md`;
+            btn.className = `shrink-0 px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-brand-blueDark text-white shadow-md`;
             filtrarYMostrarProductos();
         });
         categoryFilters.appendChild(btn);
@@ -101,7 +101,7 @@ function filtrarYMostrarProductos() {
     const filtrados = productos.filter(p => {
         const catProducto = p.categoria || 'Sin categoría';
         const coincideCategoria = categoriaActual === 'todos' || catProducto.toLowerCase() === categoriaActual.toLowerCase();
-        const nombreProducto = p.nombre || ''; // Protección por si viene vacío
+        const nombreProducto = p.nombre || ''; 
         const coincideTexto = nombreProducto.toLowerCase().includes(textoBusqueda);
         return coincideCategoria && coincideTexto;
     });

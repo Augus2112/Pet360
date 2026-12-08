@@ -43,6 +43,26 @@
       background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
       background-attachment: fixed;
     }
+
+    /* ESTILOS DE LA BARRA DE DESPLAZAMIENTO (SCROLLBAR) PARA CATEGORÍAS */
+    #categoryFilters::-webkit-scrollbar {
+      height: 6px; /* Altura de la barrita */
+    }
+    #categoryFilters::-webkit-scrollbar-track {
+      background: transparent; /* Fondo transparente */
+    }
+    #categoryFilters::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1; /* Color gris azulado claro */
+      border-radius: 10px; /* Bordes redondeados */
+    }
+    #categoryFilters::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8; /* Color más oscuro al pasar el mouse */
+    }
+    /* Soporte para Firefox */
+    #categoryFilters {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
   </style>
 </head>
 <body class="text-slate-700 min-h-screen antialiased font-sans flex flex-col">
@@ -89,7 +109,8 @@
         <input type="text" id="searchInput" placeholder="Buscar productos..." class="w-full pl-12 pr-5 py-4 rounded-full border-none bg-white shadow-md focus:ring-2 focus:ring-brand-blue outline-none text-slate-700 placeholder-slate-400 font-medium transition-all">
       </div>
       
-      <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide justify-center" id="categoryFilters">
+      <!-- Contenedor de categorías con la nueva barra de scroll -->
+      <div class="flex gap-3 overflow-x-auto pb-2 pt-2 px-2 justify-start" id="categoryFilters">
         <!-- Botones generados por JS -->
       </div>
     </div>
