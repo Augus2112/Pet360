@@ -1,6 +1,6 @@
 // 🔴 CONFIGURACIÓN DE SUPABASE (Pega aquí tu Publishable Key)
 const SUPABASE_URL = 'https://lkinlpksjevafojghttx.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_nS9cyQyFWU7eA9u-DNdrSQ_yZRxdFSi';
+const SUPABASE_ANON_KEY = 'TU_PUBLISHABLE_KEY_AQUI';
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -111,28 +111,29 @@ function renderizarProductos(lista) {
     }
 
     lista.forEach((producto, index) => {
-        const badge = index === 0 ? `<span class="absolute top-3 left-3 bg-brand-green text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm z-10">⭐ Recomendado</span>` : '';
+        // Etiqueta de recomendado adaptada a celular
+        const badge = index === 0 ? `<span class="absolute top-2 left-2 sm:top-3 sm:left-3 bg-brand-green text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg shadow-sm z-10">⭐ Recomendado</span>` : '';
 
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-900/10 group relative';
+        card.className = 'bg-white rounded-2xl sm:rounded-3xl border border-slate-100 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-900/10 group relative';
         
         card.innerHTML = `
             ${badge}
-            <div class="product-img-container h-52 w-full overflow-hidden cursor-pointer bg-slate-50 relative" data-id="${producto.id}">
+            <div class="product-img-container h-40 sm:h-52 w-full overflow-hidden cursor-pointer bg-slate-50 relative" data-id="${producto.id}">
                 <img src="${producto.imagen || 'https://via.placeholder.com/240x170'}" alt="${producto.nombre}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
             </div>
-            <div class="p-5 flex flex-col flex-1">
-                <p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase mb-1">${producto.categoria}</p>
-                <h3 class="product-title text-lg font-display font-bold text-slate-800 mb-2 cursor-pointer hover:text-brand-blue transition-colors line-clamp-2 leading-tight" data-id="${producto.id}">${producto.nombre}</h3>
-                <div class="text-2xl font-extrabold text-brand-blueDark mb-5 mt-auto">$${Number(producto.precio).toFixed(2)}</div>
+            <div class="p-3 sm:p-5 flex flex-col flex-1">
+                <p class="text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-400 uppercase mb-1 line-clamp-1">${producto.categoria}</p>
+                <h3 class="product-title text-sm sm:text-lg font-display font-bold text-slate-800 mb-1 sm:mb-2 cursor-pointer hover:text-brand-blue transition-colors line-clamp-2 leading-tight" data-id="${producto.id}">${producto.nombre}</h3>
+                <div class="text-lg sm:text-2xl font-extrabold text-brand-blueDark mb-3 sm:mb-5 mt-auto">$${Number(producto.precio).toFixed(2)}</div>
                 
-                <div class="flex items-center gap-2">
-                    <div class="flex items-center justify-between border border-slate-200 rounded-xl overflow-hidden bg-slate-50 h-11 w-28 shrink-0">
+                <div class="flex flex-col sm:flex-row items-center gap-2">
+                    <div class="flex items-center justify-between border border-slate-200 rounded-lg sm:rounded-xl overflow-hidden bg-slate-50 h-9 sm:h-11 w-full sm:w-28 shrink-0">
                         <button type="button" class="btn-qty minus w-8 h-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors" data-id="${producto.id}">-</button>
-                        <input type="number" id="qty-${producto.id}" class="input-qty w-full text-center bg-transparent font-semibold text-slate-700 outline-none" value="1" min="1" max="99">
+                        <input type="number" id="qty-${producto.id}" class="input-qty w-full text-center bg-transparent font-semibold text-slate-700 outline-none text-sm sm:text-base" value="1" min="1" max="99">
                         <button type="button" class="btn-qty plus w-8 h-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors" data-id="${producto.id}">+</button>
                     </div>
-                    <button class="btn-add-cart bg-brand-green hover:bg-brand-greenHover text-white h-11 rounded-xl font-semibold transition-all shadow-sm w-full flex items-center justify-center gap-2 group-hover:shadow-md" data-id="${producto.id}">Agregar</button>
+                    <button class="btn-add-cart bg-brand-green hover:bg-brand-greenHover text-white h-9 sm:h-11 rounded-lg sm:rounded-xl font-semibold text-sm sm:text-base transition-all shadow-sm w-full flex items-center justify-center gap-2 group-hover:shadow-md" data-id="${producto.id}">Agregar</button>
                 </div>
             </div>
         `;
