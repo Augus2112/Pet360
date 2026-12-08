@@ -4,7 +4,7 @@ const ADMIN_PASS = "admin123";
 
 // 🔴 CONFIGURACIÓN DE SUPABASE (Pega aquí tu Publishable Key)
 const SUPABASE_URL = 'https://lkinlpksjevafojghttx.supabase.co';
-const SUPABASE_ANON_KEY = 'TU_PUBLISHABLE_KEY_AQUI'; 
+const SUPABASE_ANON_KEY = 'sb_publishable_nS9cyQyFWU7eA9u-DNdrSQ_yZRxdFSi'; 
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
