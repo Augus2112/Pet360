@@ -279,7 +279,7 @@ function configurarEventos() {
             });
             const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
             mensaje += `\n*Total a pagar: $${total.toFixed(2)}*`;
-            window.open(`https://wa.me/584244225724?text=${encodeURIComponent(mensaje)}`, '_blank');
+            window.open(`https://wa.me/584244539968?text=${encodeURIComponent(mensaje)}`, '_blank');
         });
     }
 }
